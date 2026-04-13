@@ -21,6 +21,12 @@ export async function chat(
   messages: Message[],
   tools?: Tool[]
 ): Promise<ChatResponse> {
+  const last = messages.at(-1);
+  logger.info(`→ Ollama [${config.model}] | ${messages.length} msg(s) | last: [${last?.role}] ${String(last?.content).slice(0, 120)}`);
+  logger.debug("→ Full messages:", JSON.stringify(messages, null, 2));
+
+  const start = Date.now();
+
   try {
     const response = await ollama.chat({
       model: config.model,
@@ -28,6 +34,15 @@ export async function chat(
       tools,
       stream: false,
     });
+
+    const ms = Date.now() - start;
+    const hasTools = (response.message.tool_calls?.length ?? 0) > 0;
+
+    if (hasTools) {
+      logger.info(`← Ollama (${ms}ms) | tool_calls: ${response.message.tool_calls!.map((t) => t.function.name).join(", ")}`);
+    } else {
+      logger.info(`← Ollama (${ms}ms) | "${response.message.content.slice(0, 120)}"`);
+    }
 
     return {
       content: response.message.content,

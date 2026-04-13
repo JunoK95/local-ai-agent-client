@@ -30,6 +30,7 @@ export async function handleMessage(
 
   // Agent loop: think → act → observe → repeat
   for (let i = 0; i < config.maxAgentIterations; i++) {
+    logger.info(`💭 Thinking... (iteration ${i + 1}/${config.maxAgentIterations})`);
     const response = await chat(history, toolDefinitions);
 
     // No tool calls → final answer
