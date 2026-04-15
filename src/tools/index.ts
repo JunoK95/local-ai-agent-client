@@ -17,7 +17,7 @@ export const toolDefinitions: Tool[] = [
           title: { type: "string", description: "Event title or description" },
           datetime: {
             type: "string",
-            description: "Date and time (e.g. 'tomorrow at 3pm')",
+            description: "Date and time in natural language (e.g. 'tomorrow at 3pm', 'in 1 hour', 'next Monday at 10am') or ISO 8601",
           },
           duration: {
             type: "string",

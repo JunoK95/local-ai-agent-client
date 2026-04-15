@@ -1,4 +1,5 @@
 import { google } from "googleapis";
+import * as chrono from "chrono-node";
 import { getAuthClient } from "../auth/googleAuth";
 import { logger } from "../utils/logger";
 
@@ -25,22 +26,26 @@ export async function createCalendarEvent(args: CalendarEvent): Promise<string> 
   const calendar = google.calendar({ version: "v3", auth });
 
   const start = new Date(args.datetime);
-  if (isNaN(start.getTime())) {
-    return `Couldn't parse date: "${args.datetime}". Please use a format like "2025-06-15T15:00:00".`;
+  const parsed = isNaN(start.getTime())
+    ? chrono.parseDate(args.datetime)
+    : start;
+
+  if (!parsed) {
+    return `Couldn't parse date: "${args.datetime}". Try something like "tomorrow at 3pm" or "in 1 hour".`;
   }
 
-  const end = new Date(start.getTime() + parseDurationMs(args.duration ?? "1 hour"));
+  const end = new Date(parsed.getTime() + parseDurationMs(args.duration ?? "1 hour"));
 
   const event = await calendar.events.insert({
     calendarId: "primary",
     requestBody: {
       summary: args.title,
-      start: { dateTime: start.toISOString() },
+      start: { dateTime: parsed.toISOString() },
       end: { dateTime: end.toISOString() },
     },
   });
 
-  return `📅 Created: "${args.title}" on ${start.toLocaleString()} (${event.data.htmlLink})`;
+  return `📅 Created: "${args.title}" on ${parsed.toLocaleString()} (${event.data.htmlLink})`;
 }
 
 export async function listCalendarEvents(args: { date?: string }): Promise<string> {
@@ -49,7 +54,9 @@ export async function listCalendarEvents(args: { date?: string }): Promise<strin
   const auth = await getAuthClient();
   const calendar = google.calendar({ version: "v3", auth });
 
-  const targetDate = args.date ? new Date(args.date) : new Date();
+  const targetDate = args.date
+    ? (chrono.parseDate(args.date) ?? new Date(args.date))
+    : new Date();
   const dayStart = new Date(targetDate);
   dayStart.setHours(0, 0, 0, 0);
   const dayEnd = new Date(targetDate);

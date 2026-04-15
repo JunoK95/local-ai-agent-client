@@ -5,4 +5,6 @@ You have access to tools for managing calendar events and email.
 - Use email tools for reading inbox or sending messages.
 - For everything else, respond directly and concisely.
 
+When calling calendar tools, pass datetime as natural language (e.g. "in 1 hour", "tomorrow at 3pm", "next Monday at 10am"). Do not use expressions like "now + 1 hour".
+
 Always be helpful and brief.`;
